@@ -65,13 +65,14 @@
 <body>
 <main>
   <h1>Offreader</h1>
-  <p class="sub">Collez un ou plusieurs liens de chapitres : les planches sont récupérées dans l'ordre et exportées en CBZ ou en images.</p>
+  <p class="sub">Collez vos liens de chapitres, puis enregistrez le PDF dans Fichiers ou Livres sur l’iPad.</p>
 
   <form class="card" id="form">
     <textarea id="urls" placeholder="https://exemple.com/manga/chapitre-1&#10;https://exemple.com/manga/chapitre-2&#10;…" aria-label="Liens des chapitres, un par ligne" required></textarea>
     <div class="row">
       <div class="seg" role="radiogroup" aria-label="Format">
-        <label><input type="radio" name="format" value="cbz" checked><span>CBZ</span></label>
+        <label><input type="radio" name="format" value="pdf" checked><span>PDF</span></label>
+        <label><input type="radio" name="format" value="cbz"><span>CBZ</span></label>
         <label><input type="radio" name="format" value="images"><span>Images (ZIP)</span></label>
       </div>
       <span class="hint" id="count">Un lien par ligne</span>

@@ -8,6 +8,7 @@ import pytest
 
 pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient  # noqa: E402
+from pypdf import PdfReader  # noqa: E402
 
 from offreader.urls import parse_urls  # noqa: E402
 from offreader.web import Settings, create_app  # noqa: E402
@@ -94,6 +95,18 @@ def test_images_format_served_as_zip(make_client, server):
     assert len(names) == 8 and names[0].startswith("001.") and not any(n.startswith(".") for n in names)
 
 
+def test_pdf_is_default_and_contains_one_page_per_image(make_client, server):
+    client = make_client()
+    assert 'value="pdf" checked' in client.get("/").text
+    response = client.post("/api/jobs", json={"urls": server.url("/sites/vertical.html")})
+    assert response.status_code == 201
+    (job,) = wait_jobs(client, finished)
+    assert job["status"] == "done" and job["name"].endswith(".pdf")
+    pdf = client.get(job["download"])
+    assert pdf.status_code == 200 and pdf.headers["content-type"] == "application/pdf"
+    assert len(PdfReader(io.BytesIO(pdf.content)).pages) == job["count"] == 8
+
+
 def test_queue_respects_parallel_limit(make_client, server):
     client = make_client(max_parallel=1)
     urls = [server.url("/sites/slow.html"), server.url("/sites/vertical.html")]
@@ -124,7 +137,7 @@ def test_cancel_then_resume_then_delete(make_client, server, tmp_path):
 def test_rejects_bad_input(make_client):
     client = make_client()
     assert client.post("/api/jobs", json={"urls": "rien"}).status_code == 422
-    assert client.post("/api/jobs", json={"urls": "https://a.fr", "format": "pdf"}).status_code == 422
+    assert client.post("/api/jobs", json={"urls": "https://a.fr", "format": "exe"}).status_code == 422
     assert client.get("/api/jobs/inconnu/file").status_code == 404
 
 

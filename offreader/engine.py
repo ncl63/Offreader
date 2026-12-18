@@ -18,7 +18,7 @@ from .config import Config
 from .detector import extract_with_mode
 from .downloader import Downloader
 from .errors import IncompleteChapter, NoImagesFound
-from .exporter import ordered_files, safe_name, write_cbz
+from .exporter import ordered_files, safe_name, write_cbz, write_pdf
 from .models import Extraction, ProgressEvent, Status
 from .strategies.base import Deadline
 
@@ -81,7 +81,8 @@ async def run(url: str, config: Config, on_event: Callable[[ProgressEvent], None
     if config.format == "images":
         return RunResult(extraction, work)
 
-    on_event(ProgressEvent("export", "Export CBZ..."))
-    target = write_cbz(ordered_files(extraction.planches, work), out_dir / f"{name}.cbz")
+    fmt, export = ("pdf", write_pdf) if config.format == "pdf" else ("cbz", write_cbz)
+    on_event(ProgressEvent("export", f"Export {fmt.upper()}..."))
+    target = export(ordered_files(extraction.planches, work), out_dir / f"{name}.{fmt}")
     shutil.rmtree(work, ignore_errors=True)
     return RunResult(extraction, target)

@@ -17,8 +17,12 @@ génériques couvrent les lecteurs les plus courants.
 Offreader peut aussi tourner sur un serveur : on l'utilise alors depuis
 n'importe quel navigateur (PC, Mac, téléphone), sans rien installer.
 
-Collez **un ou plusieurs liens** (un par ligne), choisissez **CBZ** ou
-**Images (ZIP)**, cliquez sur **Télécharger**. Chaque lien apparaît dans la
+Collez **un ou plusieurs liens** (un par ligne), gardez **PDF** pour l’iPad
+ou choisissez **CBZ** ou **Images (ZIP)**, puis cliquez sur **Télécharger**.
+Dans Safari, récupérez le PDF avec **Enregistrer** et retrouvez-le dans
+**Fichiers → Téléchargements** ; vous pouvez ensuite le partager vers **Livres**.
+Utilisez uniquement des sources dont vous avez le droit de télécharger les pages.
+Chaque lien apparaît dans la
 liste avec sa progression ; **Enregistrer** récupère le fichier, **Tout
 télécharger (ZIP)** regroupe tous les chapitres terminés, **Reprendre** relance
 un chapitre annulé ou incomplet là où il s'était arrêté.

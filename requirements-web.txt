@@ -1,3 +1,4 @@
 -r requirements.txt
 fastapi>=0.110
 uvicorn[standard]>=0.29
+pypdf==6.21.4

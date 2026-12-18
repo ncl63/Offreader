@@ -217,11 +217,13 @@ def job_file(job: Job) -> Path:
 
 class NewJobs(BaseModel):
     urls: str | list[str]
-    format: str = "cbz"
+    format: str = "pdf"
 
 
 def create_app(settings: Settings | None = None, config_factory=Config) -> FastAPI:
     settings = settings or Settings()
+    if os.environ.get("OFFREADER_REQUIRE_PASSWORD") == "1" and not settings.password:
+        raise RuntimeError("Définissez OFFREADER_PASSWORD avant de démarrer Offreader en ligne.")
     settings.data_dir.mkdir(parents=True, exist_ok=True)
     manager = JobManager(settings, config_factory)
 
@@ -282,8 +284,8 @@ def create_app(settings: Settings | None = None, config_factory=Config) -> FastA
 
     @app.post("/api/jobs")
     async def add_jobs(body: NewJobs):
-        if body.format not in ("cbz", "images"):
-            raise HTTPException(422, "Format inconnu (cbz ou images).")
+        if body.format not in ("pdf", "cbz", "images"):
+            raise HTTPException(422, "Format inconnu (pdf, cbz ou images).")
         text = body.urls if isinstance(body.urls, str) else "\n".join(body.urls)
         urls, rejected = parse_urls(text)
         if not urls:
@@ -316,7 +318,8 @@ def create_app(settings: Settings | None = None, config_factory=Config) -> FastA
         if job.status != "done":
             raise HTTPException(409, "Ce téléchargement n'est pas terminé.")
         path = await asyncio.to_thread(job_file, job)
-        return FileResponse(path, filename=path.name, media_type="application/octet-stream")
+        mime_type = "application/pdf" if path.suffix.lower() == ".pdf" else "application/octet-stream"
+        return FileResponse(path, filename=path.name, media_type=mime_type, headers={"Cache-Control": "private, no-store"})
 
     @app.get("/api/archive")
     async def archive(ids: str = ""):
